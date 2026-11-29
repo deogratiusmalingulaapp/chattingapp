@@ -135,7 +135,8 @@ class SmsSenderService(
         }
 
         runCatching {
-            val parts = smsManager.divideMessage(message.body)
+            val wireBody = SmsReplyWireFormat.encode(message.body, message.quotedBodySnippet)
+            val parts = smsManager.divideMessage(wireBody)
             val partCount = parts.size.coerceAtLeast(1)
 
             val sentIntents = ArrayList<PendingIntent>(partCount)
@@ -178,7 +179,7 @@ class SmsSenderService(
                 smsManager.sendTextMessage(
                     message.address,
                     null,
-                    message.body,
+                    wireBody,
                     sentIntents.first(),
                     deliveryIntents?.first()
                 )
@@ -192,9 +193,9 @@ class SmsSenderService(
                 )
             }
 
-            // Persist to system SMS Sent provider if we are the Default SMS App
+            // Persist the same human-readable reply text sent over the carrier.
             if (DefaultSmsHelper.isDefaultSmsApp(context)) {
-                writeSentSmsToProvider(message)
+                writeSentSmsToProvider(message, wireBody)
             }
         }.onFailure { err ->
             repository.updateMessageStatus(
@@ -307,11 +308,11 @@ class SmsSenderService(
         }
     }
 
-    private fun writeSentSmsToProvider(message: MessageEntity) {
+    private fun writeSentSmsToProvider(message: MessageEntity, wireBody: String) {
         runCatching {
             val values = ContentValues().apply {
                 put(Telephony.Sms.ADDRESS, message.address)
-                put(Telephony.Sms.BODY, message.body)
+                put(Telephony.Sms.BODY, wireBody)
                 put(Telephony.Sms.DATE, message.timestamp)
                 put(Telephony.Sms.READ, 1)
                 put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)

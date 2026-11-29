@@ -190,14 +190,16 @@ fun ChatMessageBubble(
             ) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     // Quoted Reply Block
-                    if (msg.quotedMessageId != null && !msg.quotedBodySnippet.isNullOrBlank()) {
+                    if (!msg.quotedBodySnippet.isNullOrBlank()) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 6.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Color.Black.copy(alpha = 0.06f))
-                                .clickable { onQuotedClick(msg.quotedMessageId) }
+                                .clickable(enabled = msg.quotedMessageId != null) {
+                                    msg.quotedMessageId?.let(onQuotedClick)
+                                }
                                 .padding(horizontal = 8.dp, vertical = 6.dp)
                         ) {
                             Box(

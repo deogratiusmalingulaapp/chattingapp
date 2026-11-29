@@ -57,7 +57,9 @@ class SmsReceiver : BroadcastReceiver() {
                 val simLabel = simManager.resolveSimLabel(subId)
 
                 for ((sender, bodyBuilder) in grouped) {
-                    val body = bodyBuilder.toString()
+                    val wireBody = bodyBuilder.toString()
+                    val parsedReply = SmsReplyWireFormat.decode(wireBody)
+                    val body = parsedReply?.body ?: wireBody
                     val (contactName, photoUri) = contactsRepo.lookupContactByNumber(sender)
 
                     var sysSmsId: Long? = null
@@ -65,7 +67,7 @@ class SmsReceiver : BroadcastReceiver() {
                         sysSmsId = writeIncomingSmsToSystemProvider(
                             context = context,
                             sender = sender,
-                            body = body,
+                            body = wireBody,
                             timestamp = timestamp,
                             subId = subId
                         )
@@ -81,7 +83,9 @@ class SmsReceiver : BroadcastReceiver() {
                         simSlotLabel = simLabel,
                         isMms = false,
                         systemSmsId = sysSmsId,
-                        markAsRead = false
+                        markAsRead = false,
+                        quotedSenderName = parsedReply?.let { "Replied to" },
+                        quotedBodySnippet = parsedReply?.quotedText
                     )
 
                     NotificationHelper.showIncomingMessageNotification(

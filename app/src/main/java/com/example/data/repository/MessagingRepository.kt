@@ -134,7 +134,9 @@ class MessagingRepository(private val db: AppDatabase) {
         mediaFileName: String? = null,
         systemSmsId: Long? = null,
         systemThreadId: Long? = null,
-        markAsRead: Boolean = false
+        markAsRead: Boolean = false,
+        quotedSenderName: String? = null,
+        quotedBodySnippet: String? = null
     ): Pair<ConversationEntity, MessageEntity> {
         if (systemSmsId != null) {
             val existingBySysId = messageDao.getMessageBySystemSmsId(systemSmsId)
@@ -163,6 +165,8 @@ class MessagingRepository(private val db: AppDatabase) {
             mediaUri = mediaUri,
             mediaMimeType = mediaMimeType,
             mediaFileName = mediaFileName,
+            quotedSenderName = quotedSenderName,
+            quotedBodySnippet = quotedBodySnippet,
             isRead = markAsRead
         )
         val id = messageDao.insertMessage(msg)
