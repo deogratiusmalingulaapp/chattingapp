@@ -1,0 +1,6 @@
+{
+  "name": "LoveChat",
+  "description": "A romantic offline SMS & MMS messenger with dual-SIM support, quoted replies, emoji reactions, per-chat customization, and full Default SMS app integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
