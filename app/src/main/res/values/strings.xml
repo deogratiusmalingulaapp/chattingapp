@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LoveChat</string>
+    <string name="app_name">Malingula Chat App</string>
     <string name="app_tagline">Connect • Chat • Share Love</string>
     <string name="default_sms_title">Set LoveChat as Default SMS App</string>
     <string name="default_sms_subtitle">Send, receive, and manage SMS &amp; MMS directly through your SIM card</string>
