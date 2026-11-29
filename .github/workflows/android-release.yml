@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # This project ZIP does not contain gradlew or gradle-wrapper.jar.
+      # Install the exact Gradle version required by AGP 9.1.1 and call gradle.
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v6
         with:
@@ -36,10 +38,12 @@ jobs:
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -z "${ANDROID_KEYSTORE_BASE64}" ]]; then
-            echo "::error::Add the three Android signing secrets in Settings > Secrets and variables > Actions."
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" || -z "${ANDROID_KEYSTORE_PASSWORD}" || -z "${ANDROID_KEY_PASSWORD}" ]]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_PASSWORD in GitHub repository Actions secrets."
             exit 1
           fi
           echo "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
